@@ -217,6 +217,20 @@ class AdminViewTest(TestCase):
         response = self.client.get(reverse("spirit:admin:topic:closed"))
         self.assertEqual(list(response.context["topics"]), [topic_])
 
+    def test_topic_closed_queries(self):
+        """
+        The number of queries does not grow with the number of topics
+        """
+        subcategory = utils.create_subcategory(self.category)
+        utils.create_topic(subcategory, is_closed=True)
+        utils.login(self)
+        url = reverse("spirit:admin:topic:closed")
+        num_queries = utils.count_queries(self, url)
+
+        for _ in range(5):
+            utils.create_topic(subcategory, is_closed=True)
+        self.assertEqual(utils.count_queries(self, url), num_queries)
+
     def test_topic_pinned(self):
         """
         Pinned topics

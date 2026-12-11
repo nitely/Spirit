@@ -130,7 +130,7 @@ def topics(request, pk, slug):
         Topic.objects.visible()
         .with_bookmarks(user=request.user)
         .filter(user_id=pk)
-        .select_related("category", "user__st")
+        .select_related("category__parent", "user__st")
         .order_by("-date", "-pk")
     )
 
