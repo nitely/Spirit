@@ -4,6 +4,8 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache, caches
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from spirit.category.models import Category
 from spirit.comment.models import Comment
@@ -107,6 +109,19 @@ def login(test_case_instance, user=None, password=None):
         username=user.username, password=password
     )
     test_case_instance.assertTrue(login_successful)
+
+
+def count_queries(test_case_instance, url):
+    """
+    Return the number of queries a GET request to ``url`` runs.
+    The first request is not counted, it may do one-off
+    work such as updating the user's last seen date
+    """
+    test_case_instance.client.get(url)
+    with CaptureQueriesContext(connection) as queries:
+        response = test_case_instance.client.get(url)
+    test_case_instance.assertEqual(response.status_code, 200)
+    return len(queries)
 
 
 def cache_clear():

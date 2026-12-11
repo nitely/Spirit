@@ -368,6 +368,19 @@ class TopicPrivateViewTest(TestCase):
         response = self.client.get(reverse("spirit:topic:private:index"))
         self.assertEqual(list(response.context["topics"]), [private.topic])
 
+    def test_private_list_queries(self):
+        """
+        The number of queries does not grow with the number of topics
+        """
+        utils.create_private_topic(user=self.user)
+        utils.login(self)
+        url = reverse("spirit:topic:private:index")
+        num_queries = utils.count_queries(self, url)
+
+        for _ in range(5):
+            utils.create_private_topic(user=self.user)
+        self.assertEqual(utils.count_queries(self, url), num_queries)
+
     def test_private_list_order_topics(self):
         """
         private topic list ordered by last active

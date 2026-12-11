@@ -9,7 +9,7 @@ from ..models import Topic
 @administrator_required
 def _index(request, queryset, template):
     topics = yt_paginate(
-        queryset,
+        queryset.select_related("category__parent"),
         per_page=config.topics_per_page,
         page_number=request.GET.get("page", 1),
     )
