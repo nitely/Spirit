@@ -134,6 +134,23 @@ class UserViewTest(TestCase):
         self.assertEqual(list(response.context["topics"]), [self.topic])
         self.assertEqual(response.context["p_user"], self.user2)
 
+    def test_profile_topics_queries(self):
+        """
+        The number of queries does not grow with the number of topics
+        """
+        subcategory = utils.create_subcategory(self.category)
+        utils.create_topic(subcategory, user=self.user2)
+        utils.login(self)
+        url = reverse(
+            "spirit:user:topics",
+            kwargs={"pk": self.user2.pk, "slug": self.user2.st.slug},
+        )
+        num_queries = utils.count_queries(self, url)
+
+        for _ in range(5):
+            utils.create_topic(subcategory, user=self.user2)
+        self.assertEqual(utils.count_queries(self, url), num_queries)
+
     def test_profile_topics_order(self):
         """
         topics ordered by date

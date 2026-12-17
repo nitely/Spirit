@@ -15,6 +15,7 @@ def index(request):
         Topic.objects.for_access(user=request.user)
         .for_unread(user=request.user)
         .with_bookmarks(user=request.user)
+        .select_related("category__parent")
     )
     page = paginate(request, query_set=topics, lookup_field="last_active", page_var="p")
 

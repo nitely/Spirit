@@ -171,8 +171,10 @@ def join_in(request, topic_id):
 
 @login_required
 def index(request):
-    topics = Topic.objects.with_bookmarks(user=request.user).filter(
-        topics_private__user=request.user
+    topics = (
+        Topic.objects.with_bookmarks(user=request.user)
+        .filter(topics_private__user=request.user)
+        .select_related("category__parent")
     )
     topics = yt_paginate(
         topics, per_page=config.topics_per_page, page_number=request.GET.get("page", 1)

@@ -354,6 +354,19 @@ class TopicViewTest(TestCase):
         response = self.client.get(reverse("spirit:topic:index-active"))
         self.assertEqual(list(response.context["topics"]), [topic_b, topic_c, topic_a])
 
+    def test_topic_active_view_queries(self):
+        """
+        The number of queries does not grow with the number of topics
+        """
+        subcategory = utils.create_subcategory(utils.create_category())
+        utils.create_topic(category=subcategory)
+        url = reverse("spirit:topic:index-active")
+        num_queries = utils.count_queries(self, url)
+
+        for _ in range(5):
+            utils.create_topic(category=subcategory)
+        self.assertEqual(utils.count_queries(self, url), num_queries)
+
     def test_topic_active_view_pinned(self):
         """
         Show globally pinned topics first,

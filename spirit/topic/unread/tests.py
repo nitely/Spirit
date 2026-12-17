@@ -50,6 +50,29 @@ class TopicUnreadViewTest(TestCase):
         )
         self.assertEqual(list(response.context["page"]), [self.topic])
 
+    def test_topic_unread_list_queries(self):
+        """
+        The number of queries does not grow with the number of topics
+        """
+        subcategory = utils.create_subcategory(self.category)
+
+        def create_unread_topics():
+            topic = utils.create_topic(subcategory)
+            TopicUnread.objects.create(user=self.user, topic=topic, is_read=False)
+            private = utils.create_private_topic(user=self.user)
+            TopicUnread.objects.create(
+                user=self.user, topic=private.topic, is_read=False
+            )
+
+        create_unread_topics()
+        utils.login(self)
+        url = reverse("spirit:topic:unread:index")
+        num_queries = utils.count_queries(self, url)
+
+        for _ in range(5):
+            create_unread_topics()
+        self.assertEqual(utils.count_queries(self, url), num_queries)
+
     def test_topic_unread_list_show_private_topic(self):
         """
         topic private in unread list
